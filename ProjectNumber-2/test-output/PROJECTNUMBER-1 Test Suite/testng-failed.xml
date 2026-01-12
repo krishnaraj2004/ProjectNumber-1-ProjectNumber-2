@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Failed suite [PROJECTNUMBER-1 Test Suite]">
+  <test thread-count="5" name="ProjectNumberOne Tests(failed)">
+    <classes>
+      <class name="com.selenium.tests.ProjectNumberOneTestSuite">
+        <methods>
+          <include name="tearDownSuite"/>
+          <include name="TC21_ResultPageLoadedAfterAnalyze"/>
+          <include name="setUp"/>
+          <include name="TC17_NewUsernameEmailAccepted"/>
+          <include name="tearDown"/>
+        </methods>
+      </class> <!-- com.selenium.tests.ProjectNumberOneTestSuite -->
+    </classes>
+  </test> <!-- ProjectNumberOne Tests(failed) -->
+</suite> <!-- Failed suite [PROJECTNUMBER-1 Test Suite] -->

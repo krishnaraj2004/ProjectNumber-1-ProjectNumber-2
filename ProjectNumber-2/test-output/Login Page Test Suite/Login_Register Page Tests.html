@@ -1,0 +1,180 @@
+<html>
+<head>
+<title>TestNG:  Login/Register Page Tests</title>
+<link href="../testng.css" rel="stylesheet" type="text/css" />
+<link href="../my-testng.css" rel="stylesheet" type="text/css" />
+
+<style type="text/css">
+.log { display: none;} 
+.stack-trace { display: none;} 
+</style>
+<script type="text/javascript">
+<!--
+function flip(e) {
+  current = e.style.display;
+  if (current == 'block') {
+    e.style.display = 'none';
+    return 0;
+  }
+  else {
+    e.style.display = 'block';
+    return 1;
+  }
+}
+
+function toggleBox(szDivId, elem, msg1, msg2)
+{
+  var res = -1;  if (document.getElementById) {
+    res = flip(document.getElementById(szDivId));
+  }
+  else if (document.all) {
+    // this is the way old msie versions work
+    res = flip(document.all[szDivId]);
+  }
+  if(elem) {
+    if(res == 0) elem.innerHTML = msg1; else elem.innerHTML = msg2;
+  }
+
+}
+
+function toggleAllBoxes() {
+  if (document.getElementsByTagName) {
+    d = document.getElementsByTagName('div');
+    for (i = 0; i < d.length; i++) {
+      if (d[i].className == 'log') {
+        flip(d[i]);
+      }
+    }
+  }
+}
+
+// -->
+</script>
+
+</head>
+<body>
+<h2 align='center'>Login/Register Page Tests</h2><table border='1' align="center">
+<tr>
+<td>Tests passed/Failed/Skipped:</td><td>20/0/0</td>
+</tr><tr>
+<td>Started on:</td><td>Thu Jan 01 22:40:09 IST 2026</td>
+</tr>
+<tr><td>Total time:</td><td>8 seconds (8519 ms)</td>
+</tr><tr>
+<td>Included groups:</td><td></td>
+</tr><tr>
+<td>Excluded groups:</td><td></td>
+</tr>
+</table><p/>
+<small><i>(Hover the method name to see the test class name)</i></small><p/>
+<table width='100%' border='1' class='invocation-passed'>
+<tr><td colspan='4' align='center'><b>PASSED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test05_LoginPasswordInputPresent()'><b>test05_LoginPasswordInputPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test12_SignUpFormInputsPresent()'><b>test12_SignUpFormInputsPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test13_LoginFormInputPlaceholders()'><b>test13_LoginFormInputPlaceholders</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test09_SignUpButtonExists()'><b>test09_SignUpButtonExists</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test11_SwitchBackToLoginForm()'><b>test11_SwitchBackToLoginForm</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>1</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test01_LoginPageLoads()'><b>test01_LoginPageLoads</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test07_LoginButtonPresent()'><b>test07_LoginButtonPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test16_SignUpFormOTPFieldHiddenInitially()'><b>test16_SignUpFormOTPFieldHiddenInitially</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test17_ContainerElementPresent()'><b>test17_ContainerElementPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test10_SwitchToSignUpForm()'><b>test10_SwitchToSignUpForm</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test20_PageSourceContainsLoginElements()'><b>test20_PageSourceContainsLoginElements</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test02_LoginPageURL()'><b>test02_LoginPageURL</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test03_LoginFormPresent()'><b>test03_LoginFormPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test15_ClearLoginFormInputs()'><b>test15_ClearLoginFormInputs</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test19_SignUpFormHeading()'><b>test19_SignUpFormHeading</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test14_LoginFormInputValues()'><b>test14_LoginFormInputValues</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test06_LoginFormInputTypes()'><b>test06_LoginFormInputTypes</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test04_LoginEmailInputPresent()'><b>test04_LoginEmailInputPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test08_SignUpFormPresent()'><b>test08_SignUpFormPresent</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+<tr>
+<td title='com.selenium.tests.LoginPageTestSuite.test18_LoginFormHeading()'><b>test18_LoginFormHeading</b><br>Test class: com.selenium.tests.LoginPageTestSuite</td>
+<td></td>
+<td>0</td>
+<td>com.selenium.tests.LoginPageTestSuite@6eceb130</td></tr>
+</table><p>
+</body>
+</html>

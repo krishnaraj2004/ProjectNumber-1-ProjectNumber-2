@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PROJECTNUMBER-1 Test Suite" parallel="none">
+    <test name="ProjectNumberOne Tests - 20 Test Cases">
+        <classes>
+            <class name="com.selenium.tests.ProjectNumberOneTestSuite"/>
+        </classes>
+    </test>
+    <test name="Folder Upload Automation Tests - JDBCProgram Folder">
+        <classes>
+            <class name="com.selenium.tests.FolderUploadAutomationTestSuite"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Upload Code Folder</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  position:relative;
+}
+.container{max-width:1000px;width:100%}
+.form-section{
+  background:#fff;
+  padding:45px;
+  border-radius:25px;
+  box-shadow:0 25px 70px rgba(0,0,0,.4);
+  text-align:center;
+}
+h2{margin-bottom:25px;color:#2c5364;font-size:1.8em}
+#drop-area{
+  border:3px dashed #2c5364;
+  padding:45px;
+  border-radius:20px;
+  cursor:pointer;
+  margin-bottom:20px;
+  transition:all 0.3s ease;
+  background:linear-gradient(135deg,rgba(44,83,100,0.02),rgba(32,58,67,0.02));
+}
+#drop-area:hover{border-color:#203a43;background:linear-gradient(135deg,rgba(44,83,100,0.05),rgba(32,58,67,0.05))}
+#drop-area.drag-over{background:#e3f2fd;border-color:#1976d2;transform:scale(1.02)}
+.folder-icon{font-size:55px;margin-bottom:10px}
+button{
+  margin-top:20px;
+  padding:15px 40px;
+  border:none;
+  border-radius:50px;
+  background:#2c5364;
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+button:hover{background:#203a43;transform:translateY(-2px);box-shadow:0 5px 15px rgba(44,83,100,0.4)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-clear{
+  background:#d32f2f;
+  padding:10px 25px;
+  font-size:14px;
+  margin-left:10px;
+}
+.btn-clear:hover{background:#b71c1c}
+#fileList{
+  margin-top:20px;
+  text-align:left;
+  max-height:250px;
+  overflow-y:auto;
+  background:#f5f5f5;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+#fileList::-webkit-scrollbar{width:8px}
+#fileList::-webkit-scrollbar-track{background:#f1f1f1;border-radius:10px}
+#fileList::-webkit-scrollbar-thumb{background:#2c5364;border-radius:10px}
+#fileList li{
+  list-style:none;
+  padding:10px;
+  margin:5px 0;
+  background:white;
+  border-radius:8px;
+  border-left:4px solid #2c5364;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 2px 4px rgba(0,0,0,0.1);
+  transition:all 0.2s ease;
+}
+#fileList li:hover{transform:translateX(5px);box-shadow:0 4px 8px rgba(0,0,0,0.15)}
+.file-info{display:flex;align-items:center;gap:10px;flex:1}
+.file-name{font-weight:500;color:#333}
+.file-size{color:#666;font-size:0.9em}
+.file-icon{font-size:1.2em}
+.file-count{
+  margin-top:15px;
+  font-weight:600;
+  color:#2c5364;
+  font-size:1.1em;
+  padding:10px;
+  background:#e3f2fd;
+  border-radius:8px;
+}
+.folder-path{
+  margin-top:15px;
+  font-weight:600;
+  color:#203a43;
+  padding:10px;
+  background:#fff3e0;
+  border-radius:8px;
+  border:2px solid #ff9800;
+}
+.stats-container{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  justify-content:center;
+  margin-top:20px;
+}
+.stat-box{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  padding:15px 25px;
+  border-radius:12px;
+  min-width:120px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+.stat-box.java{background:linear-gradient(135deg,#f093fb,#f5576c)}
+.stat-box.python{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.stat-box.c{background:linear-gradient(135deg,#fa709a,#fee140)}
+.stat-box.cpp{background:linear-gradient(135deg,#30cfd0,#330867)}
+.stat-label{font-size:0.85em;opacity:0.9}
+.stat-value{font-size:1.5em;font-weight:bold;margin-top:5px}
+.total-size{
+  margin-top:15px;
+  padding:12px;
+  background:#e8f5e9;
+  border-radius:8px;
+  color:#2e7d32;
+  font-weight:600;
+  border:2px solid #4caf50;
+}
+.error-message{
+  margin-top:15px;
+  padding:12px;
+  background:#ffebee;
+  border-radius:8px;
+  color:#c62828;
+  font-weight:600;
+  border:2px solid #ef5350;
+  display:none;
+}
+.success-message{
+  margin-top:15px;
+  padding:12px;
+  background:#e8f5e9;
+  border-radius:8px;
+  color:#2e7d32;
+  font-weight:600;
+  border:2px solid #4caf50;
+  display:none;
+}
+.progress-container{
+  margin-top:20px;
+  display:none;
+}
+.progress-bar{
+  width:100%;
+  height:25px;
+  background:#e0e0e0;
+  border-radius:15px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,#4caf50,#8bc34a);
+  width:0%;
+  transition:width 0.3s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+  font-size:0.85em;
+}
+.btn-group{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="form-section">
+
+<h2>📂 Upload Code Folder</h2>
+<p style="color:#666;margin-bottom:20px">Supports: Java, Python, C, C++</p>
+
+<div id="drop-area">
+  <div class="folder-icon">📁</div>
+  <p style="font-size:1.1em;font-weight:600;color:#2c5364;margin-bottom:5px">Drag & Drop Folder Here</p>
+  <p style="color:#666">or Click to Choose Folder</p>
+  <p style="color:#999;font-size:0.85em;margin-top:10px">Max file size: 10MB</p>
+</div>
+
+<form id="uploadForm" th:action="@{/upload}" method="post" enctype="multipart/form-data">
+  <input id="fileInput" type="file" name="files" webkitdirectory multiple hidden>
+  <div class="btn-group">
+    <button id="submitBtn" type="submit" disabled>🚀 Analyze Folder</button>
+    <button type="button" class="btn-clear" id="clearBtn" style="display:none">🗑️ Clear Files</button>
+  </div>
+</form>
+
+<div class="error-message" id="errorMsg"></div>
+<div class="success-message" id="successMsg"></div>
+
+<div class="folder-path" id="folderPath" style="display:none">
+  📂 Selected Folder: <span id="selectedFolderName"></span>
+</div>
+
+<div class="file-count" id="fileCount"></div>
+
+<div class="stats-container" id="statsContainer"></div>
+
+<div class="total-size" id="totalSize" style="display:none"></div>
+
+<div class="progress-container" id="progressContainer">
+  <p style="font-weight:600;color:#2c5364">Uploading files...</p>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill">0%</div>
+  </div>
+</div>
+
+<ul id="fileList"></ul>
+
+</div>
+</div>
+
+<script>
+const dropArea = document.getElementById("drop-area");
+const fileInput = document.getElementById("fileInput");
+const fileList = document.getElementById("fileList");
+const submitBtn = document.getElementById("submitBtn");
+const clearBtn = document.getElementById("clearBtn");
+const fileCount = document.getElementById("fileCount");
+const folderPath = document.getElementById("folderPath");
+const selectedFolderName = document.getElementById("selectedFolderName");
+const errorMsg = document.getElementById("errorMsg");
+const successMsg = document.getElementById("successMsg");
+const statsContainer = document.getElementById("statsContainer");
+const totalSize = document.getElementById("totalSize");
+const progressContainer = document.getElementById("progressContainer");
+const progressFill = document.getElementById("progressFill");
+const uploadForm = document.getElementById("uploadForm");
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const allowedExtensions = [".java", ".py", ".c", ".cpp"];
+const languageIcons = {
+  ".java": "☕",
+  ".py": "🐍",
+  ".c": "⚙️",
+  ".cpp": "⚙️"
+};
+const languageNames = {
+  ".java": "Java",
+  ".py": "Python",
+  ".c": "C",
+  ".cpp": "C++"
+};
+
+function formatBytes(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+function getFileExtension(filename) {
+  return filename.toLowerCase().substring(filename.lastIndexOf('.'));
+}
+
+function getLanguageClass(ext) {
+  const langMap = {".java": "java", ".py": "python", ".c": "c", ".cpp": "cpp"};
+  return langMap[ext] || "";
+}
+
+dropArea.onclick = () => fileInput.click();
+
+dropArea.ondragover = e => {
+  e.preventDefault();
+  dropArea.classList.add("drag-over");
+};
+
+dropArea.ondragleave = () => dropArea.classList.remove("drag-over");
+
+dropArea.ondrop = async e => {
+  e.preventDefault();
+  dropArea.classList.remove("drag-over");
+  errorMsg.style.display = "none";
+  successMsg.style.display = "none";
+
+  let allFiles = [];
+  const items = e.dataTransfer.items;
+
+  async function scan(entry, path = "") {
+    return new Promise(resolve => {
+      if (entry.isFile) {
+        entry.file(file => {
+          const name = file.name.toLowerCase();
+          const ext = getFileExtension(name);
+          if (allowedExtensions.includes(ext)) {
+            if (file.size > MAX_FILE_SIZE) {
+              errorMsg.textContent = `❌ File "${file.name}" exceeds 10MB limit (${formatBytes(file.size)})`;
+              errorMsg.style.display = "block";
+            } else {
+              file.relPath = path + file.name;
+              allFiles.push(file);
+            }
+          }
+          resolve();
+        });
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        reader.readEntries(async entries => {
+          for (const e of entries) {
+            await scan(e, path + entry.name + "/");
+          }
+          resolve();
+        });
+      }
+    });
+  }
+
+  for (const item of items) {
+    const entry = item.webkitGetAsEntry();
+    if (entry) await scan(entry);
+  }
+
+  const dt = new DataTransfer();
+  allFiles.forEach(f => dt.items.add(f));
+  fileInput.files = dt.files;
+  showFiles();
+};
+
+fileInput.onchange = () => {
+  errorMsg.style.display = "none";
+  successMsg.style.display = "none";
+  showFiles();
+};
+
+clearBtn.onclick = () => {
+  fileInput.value = "";
+  fileList.innerHTML = "";
+  submitBtn.disabled = true;
+  clearBtn.style.display = "none";
+  fileCount.textContent = "";
+  folderPath.style.display = "none";
+  statsContainer.innerHTML = "";
+  totalSize.style.display = "none";
+  errorMsg.style.display = "none";
+  successMsg.style.display = "none";
+};
+
+function showFiles() {
+  fileList.innerHTML = "";
+  statsContainer.innerHTML = "";
+  totalSize.style.display = "none";
+  
+  if (fileInput.files.length === 0) {
+    submitBtn.disabled = true;
+    clearBtn.style.display = "none";
+    fileCount.textContent = "❌ No valid files found";
+    folderPath.style.display = "none";
+    return;
+  }
+
+  submitBtn.disabled = false;
+  clearBtn.style.display = "inline-block";
+
+  const first = fileInput.files[0].webkitRelativePath;
+  if (first) {
+    selectedFolderName.textContent = first.split("/")[0];
+    folderPath.style.display = "block";
+  }
+
+  // Language statistics
+  const langStats = {".java": 0, ".py": 0, ".c": 0, ".cpp": 0};
+  let totalBytes = 0;
+
+  [...fileInput.files].forEach(f => {
+    const ext = getFileExtension(f.name);
+    if (langStats.hasOwnProperty(ext)) langStats[ext]++;
+    totalBytes += f.size;
+  });
+
+  // Display statistics
+  Object.keys(langStats).forEach(ext => {
+    if (langStats[ext] > 0) {
+      const statBox = document.createElement("div");
+      statBox.className = `stat-box ${getLanguageClass(ext)}`;
+      statBox.innerHTML = `
+        <div class="stat-label">${languageIcons[ext]} ${languageNames[ext]}</div>
+        <div class="stat-value">${langStats[ext]}</div>
+      `;
+      statsContainer.appendChild(statBox);
+    }
+  });
+
+  fileCount.textContent = `✅ ${fileInput.files.length} valid source file${fileInput.files.length > 1 ? 's' : ''}`;
+  totalSize.textContent = `📊 Total Size: ${formatBytes(totalBytes)}`;
+  totalSize.style.display = "block";
+
+  // Display file list
+  [...fileInput.files].forEach(f => {
+    const li = document.createElement("li");
+    const ext = getFileExtension(f.name);
+    const icon = languageIcons[ext] || "📄";
+    li.innerHTML = `
+      <div class="file-info">
+        <span class="file-icon">${icon}</span>
+        <span class="file-name">${f.relPath || f.webkitRelativePath}</span>
+      </div>
+      <span class="file-size">${formatBytes(f.size)}</span>
+    `;
+    fileList.appendChild(li);
+  });
+}
+
+// Progress indicator on form submit
+uploadForm.onsubmit = function(e) {
+  progressContainer.style.display = "block";
+  submitBtn.disabled = true;
+  clearBtn.disabled = true;
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress > 90) progress = 90;
+    progressFill.style.width = progress + "%";
+    progressFill.textContent = Math.round(progress) + "%";
+  }, 200);
+  
+  // Note: Real progress would require XMLHttpRequest with upload progress event
+  // This is a simulated progress for better UX
+};
+</script>
+
+</body>
+</html>

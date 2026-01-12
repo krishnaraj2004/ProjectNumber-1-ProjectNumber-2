@@ -1,0 +1,12 @@
+target/
+.classpath
+.project
+.settings/
+test-screenshots/
+*.class
+*.log
+test-results.txt
+.DS_Store
+*.iml
+.idea/
+

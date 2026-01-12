@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(41, 128, 185, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(142, 68, 173, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.6s ease;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 32px;
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* SEARCH BOX */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
+        }
+
+        .search-box button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 128, 185, 0.4);
+        }
+
+        /* MESSAGES */
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            animation: slideDown 0.4s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* HISTORY LIST */
+        .history-list {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #2980b9 0%, #6dd5fa 100%);
+        }
+
+        .history-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .history-item-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .history-item-date {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .history-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 128, 185, 0.4);
+        }
+
+        .history-item-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #888;
+        }
+
+        /* PAGINATION */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .pagination a {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2980b9;
+            border: 2px solid #e0e0e0;
+        }
+
+        .pagination a:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 128, 185, 0.4);
+        }
+
+        .pagination .current {
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .pagination .disabled {
+            background: #f0f0f0;
+            color: #ccc;
+            cursor: not-allowed;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* DELETE ALL BUTTON */
+        .delete-all-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .delete-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .history-item-header {
+                flex-direction: column;
+            }
+
+            .history-item-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h2>📊 Analysis History</h2>
+            <div class="header-actions">
+                <a href="/upload" class="btn btn-primary">New Analysis</a>
+                <a href="/logout" class="btn" style="background: #e0e0e0; color: #333;">Logout</a>
+            </div>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        <div th:if="${success}" class="message success">
+            <span th:text="${success}"></span>
+            <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #155724;">&times;</button>
+        </div>
+        <div th:if="${error}" class="message error">
+            <span th:text="${error}"></span>
+            <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #721c24;">&times;</button>
+        </div>
+        <div th:if="${info}" class="message info">
+            <span th:text="${info}"></span>
+            <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #0c5460;">&times;</button>
+        </div>
+
+        <!-- SEARCH BOX -->
+        <div class="search-box">
+            <form method="get" action="/history" id="searchForm">
+                <input type="text" 
+                       name="search" 
+                       placeholder="Search by analysis name..." 
+                       th:value="${searchTerm}"
+                       autocomplete="off">
+                <button type="submit">Search</button>
+                <a th:if="${searchTerm != null && !searchTerm.isEmpty()}" 
+                   th:href="@{/history}" 
+                   class="btn" 
+                   style="background: #e0e0e0; color: #333; margin-left: 10px;">Clear</a>
+            </form>
+        </div>
+
+        <!-- DELETE ALL BUTTON (only show if there are items) -->
+        <div th:if="${totalElements > 0}" style="margin-bottom: 20px; text-align: right;">
+            <form method="post" action="/history/delete-all" onsubmit="return confirm('Are you sure you want to delete all history entries? This action cannot be undone.');" style="display: inline;">
+                <button type="submit" class="delete-all-btn">🗑️ Delete All History</button>
+            </form>
+        </div>
+
+        <!-- HISTORY LIST -->
+        <div th:if="${totalElements > 0}">
+            <div class="history-list">
+                <div class="history-item" th:each="history : ${historyList}">
+                    <div class="history-item-header">
+                        <div>
+                            <div class="history-item-title" th:text="${history.analysisName}">Analysis Name</div>
+                            <div class="history-item-date" th:text="${#temporals.format(history.createdAt, 'yyyy-MM-dd HH:mm:ss')}">Date</div>
+                        </div>
+                        <div class="history-item-actions">
+                            <form method="post" th:action="@{/history/delete/{id}(id=${history.id}, page=${currentPage}, search=${searchTerm})}" 
+                                  onsubmit="return confirm('Are you sure you want to delete this history entry?');" 
+                                  style="display: inline;">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="history-item-metrics">
+                        <div class="metric">
+                            <div class="metric-label">Total Files</div>
+                            <div class="metric-value" th:text="${history.totalFiles}">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Total Lines</div>
+                            <div class="metric-value" th:text="${history.totalLines}">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Code Lines</div>
+                            <div class="metric-value" th:text="${history.codeLines}">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Comment Lines</div>
+                            <div class="metric-value" th:text="${history.commentLines}">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Blank Lines</div>
+                            <div class="metric-value" th:text="${history.blankLines}">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Avg Complexity</div>
+                            <div class="metric-value" th:text="${#numbers.formatDecimal(history.averageComplexity, 1, 2)} + '%'">0%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Avg OOPS Score</div>
+                            <div class="metric-value" th:text="${history.averageOopsScore}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="pagination" th:if="${totalPages > 1}">
+                <!-- First Page -->
+                <a th:if="${!isFirst}" 
+                   th:href="@{/history(page=0, size=${pageSize}, search=${searchTerm})}" 
+                   title="First">««</a>
+                <span th:if="${isFirst}" class="disabled">««</span>
+
+                <!-- Previous Page -->
+                <a th:if="${hasPrevious}" 
+                   th:href="@{/history(page=${currentPage - 1}, size=${pageSize}, search=${searchTerm})}" 
+                   title="Previous">‹</a>
+                <span th:if="${!hasPrevious}" class="disabled">‹</span>
+
+                <!-- Page Numbers -->
+                <span th:if="${totalPages > 0}">
+                    <!-- Always show first page if not in range -->
+                    <a th:if="${currentPage > 3}" 
+                       th:href="@{/history(page=0, size=${pageSize}, search=${searchTerm})}">1</a>
+                    <span th:if="${currentPage > 3 && currentPage > 4}" class="disabled">...</span>
+                    
+                    <!-- Show pages around current page -->
+                    <span th:each="pageNum : ${#numbers.sequence(
+                        currentPage > 2 ? currentPage - 2 : 0, 
+                        currentPage + 2 < totalPages - 1 ? currentPage + 2 : totalPages - 1
+                    )}">
+                        <a th:if="${pageNum != currentPage}" 
+                           th:href="@{/history(page=${pageNum}, size=${pageSize}, search=${searchTerm})}" 
+                           th:text="${pageNum + 1}">1</a>
+                        <span th:if="${pageNum == currentPage}" 
+                              class="current" 
+                              th:text="${pageNum + 1}">1</span>
+                    </span>
+                    
+                    <!-- Always show last page if not in range -->
+                    <span th:if="${currentPage + 2 < totalPages - 2 && totalPages > 5}" class="disabled">...</span>
+                    <a th:if="${currentPage + 2 < totalPages - 1 && totalPages > 1}" 
+                       th:href="@{/history(page=${totalPages - 1}, size=${pageSize}, search=${searchTerm})}" 
+                       th:text="${totalPages}"><span th:text="${totalPages}">1</span></a>
+                </span>
+
+                <!-- Next Page -->
+                <a th:if="${hasNext}" 
+                   th:href="@{/history(page=${currentPage + 1}, size=${pageSize}, search=${searchTerm})}" 
+                   title="Next">›</a>
+                <span th:if="${!hasNext}" class="disabled">›</span>
+
+                <!-- Last Page -->
+                <a th:if="${!isLast}" 
+                   th:href="@{/history(page=${totalPages - 1}, size=${pageSize}, search=${searchTerm})}" 
+                   title="Last">»»</a>
+                <span th:if="${isLast}" class="disabled">»»</span>
+            </div>
+
+            <!-- PAGINATION INFO -->
+            <div style="text-align: center; margin-top: 20px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+                Showing <span th:text="${totalElements > 0 ? currentPage * pageSize + 1 : 0}">0</span> to 
+                <span th:text="${totalElements > 0 ? (currentPage + 1) * pageSize > totalElements ? totalElements : (currentPage + 1) * pageSize : 0}">0</span> 
+                of <span th:text="${totalElements}">0</span> entries
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div th:if="${totalElements == 0}" class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <h3>No History Found</h3>
+            <p th:if="${searchTerm != null && !searchTerm.isEmpty()}">
+                No analysis history matches your search "<span th:text="${searchTerm}"></span>".
+            </p>
+            <p th:if="${searchTerm == null || searchTerm.isEmpty()}">
+                You haven't saved any analysis history yet. Start by uploading and analyzing files!
+            </p>
+            <div style="margin-top: 30px;">
+                <a href="/upload" class="btn btn-primary">Start New Analysis</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-submit search form on Enter key
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            // Form will submit naturally
+        });
+
+        // Format dates if needed (Thymeleaf handles this, but can add JS enhancements)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Any additional client-side enhancements can go here
+        });
+    </script>
+</body>
+</html>

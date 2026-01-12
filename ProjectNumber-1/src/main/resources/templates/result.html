@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Analytics Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(41, 128, 185, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(142, 68, 173, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.container {
+  max-width: 100%;
+  margin: auto;
+  padding: 30px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 25px 35px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  animation: slideDown 0.6s ease;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 32px;
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.header-btn {
+  padding: 14px 30px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #2980b9, #6dd5fa);
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(41, 128, 185, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 35px rgba(41, 128, 185, 0.5);
+}
+
+.header-btn.history-btn {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4);
+}
+
+.header-btn.history-btn:hover {
+  box-shadow: 0 15px 35px rgba(46, 204, 113, 0.5);
+}
+
+/* SAVE TO HISTORY SECTION */
+.save-history-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 25px 35px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  animation: fadeInUp 0.6s ease;
+}
+
+.save-history-form {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.save-history-form input {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.save-history-form input:focus {
+  outline: none;
+  border-color: #2980b9;
+  box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
+}
+
+.save-history-btn {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+}
+
+.save-history-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(46, 204, 113, 0.5);
+}
+
+.save-history-btn:active {
+  transform: translateY(0);
+}
+
+/* FLASH MESSAGES */
+.flash-message {
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  animation: slideDown 0.4s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flash-message.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.flash-message.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.flash-message button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 15px;
+}
+
+/* KPI SECTION */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  margin-bottom: 50px;
+}
+
+.kpi {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.8s ease;
+}
+
+.kpi:nth-child(1) { animation-delay: 0.1s; }
+.kpi:nth-child(2) { animation-delay: 0.2s; }
+.kpi:nth-child(3) { animation-delay: 0.3s; }
+.kpi:nth-child(4) { animation-delay: 0.4s; }
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #2980b9, #6dd5fa);
+}
+
+.kpi:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 30px 80px rgba(41, 128, 185, 0.4);
+}
+
+.kpi-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 25px rgba(41, 128, 185, 0.4);
+}
+
+.kpi span {
+  color: #888;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.kpi h3 {
+  margin-top: 12px;
+  font-size: 42px;
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+}
+
+/* CARD */
+.card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 25px;
+  padding: 45px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  margin-bottom: 40px;
+  animation: fadeIn 0.8s ease;
+  backdrop-filter: blur(10px);
+}
+
+.card h3 {
+  font-size: 26px;
+  margin-bottom: 30px;
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ANALYSIS */
+.analysis {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.graph-box {
+  flex: 1;
+  min-width: 300px;
+  text-align: center;
+  position: relative;
+}
+
+.section-title {
+  margin-bottom: 30px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  position: relative;
+  padding-bottom: 15px;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #2980b9, #6dd5fa);
+  border-radius: 2px;
+}
+
+/* DONUT */
+.donut {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #2980b9 0% var(--code),
+    #f39c12 var(--code) var(--commentEnd),
+    #95a5a6 var(--commentEnd) 100%
+  );
+  position: relative;
+  margin: auto;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  transition: transform 0.5s ease;
+}
+
+.donut:hover {
+  transform: scale(1.05) rotate(5deg);
+}
+
+.donut::after {
+  content: "";
+  position: absolute;
+  inset: 45px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #2980b9;
+  z-index: 1;
+}
+
+/* PIE CHART */
+.pie-container {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 0 auto 20px;
+}
+
+.pie-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.2));
+}
+
+.pie-slice {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  stroke: white;
+  stroke-width: 2;
+}
+
+.pie-slice:hover {
+  opacity: 0.8;
+  filter: brightness(1.1);
+  transform: scale(1.05);
+  transform-origin: center;
+}
+
+.pie-center-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 700;
+  font-size: 16px;
+  color: #2980b9;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* PIE LEGEND */
+.pie-legend {
+  margin-top: 20px;
+  font-size: 13px;
+  text-align: left;
+  display: inline-block;
+  background: #f8f9fa;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.pie-legend div {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.pie-legend div:last-child {
+  margin-bottom: 0;
+}
+
+.pie-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* BAR GRAPH CONTAINER */
+.bar-graph-container {
+  position: relative;
+  display: inline-block;
+}
+
+/* LINE GRAPH */
+.line-svg {
+  width: 100%;
+  max-width: 500px;
+  height: 300px;
+  margin: auto;
+}
+
+.axis {
+  stroke: #ddd;
+  stroke-width: 2;
+}
+
+.bar {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 8px rgba(41, 128, 185, 0.3));
+}
+
+.bar:hover {
+  filter: drop-shadow(0 10px 20px rgba(41, 128, 185, 0.6));
+  opacity: 0.9;
+  transform: scaleY(1.05);
+  transform-origin: bottom;
+}
+
+.label {
+  font-size: 11px;
+  fill: #555;
+  font-weight: 600;
+}
+
+/* TOOLTIP */
+.bar-tooltip {
+  position: absolute;
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(41, 128, 185, 0.4);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1000;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bar-tooltip.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bar-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #6dd5fa;
+}
+
+.tooltip-label {
+  font-size: 11px;
+  opacity: 0.9;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tooltip-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* LEGEND */
+.legend {
+  margin-top: 80px;
+  font-size: 15px;
+  text-align: left;
+  display: inline-block;
+  background: #f8f9fa;
+  padding: 20px 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.legend div {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.legend div:last-child {
+  margin-bottom: 0;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.code { background: #2980b9; }
+.comment { background: #f39c12; }
+.blank { background: #95a5a6; }
+
+/* TABLE */
+.table-container {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+thead {
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  color: white;
+}
+
+th {
+  padding: 18px 15px;
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+td {
+  padding: 16px 15px;
+  text-align: center;
+  font-weight: 500;
+}
+
+tbody tr {
+  background: white;
+  transition: all 0.3s ease;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8f9fa;
+}
+
+tbody tr:hover {
+  background: linear-gradient(90deg, rgba(41, 128, 185, 0.1), rgba(109, 213, 250, 0.1));
+  transform: scale(1.01);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* BACK LINK */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #2980b9;
+  padding: 15px 30px;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  margin-top: 30px;
+  margin-left:600px;
+
+ 
+}
+
+.back-link:hover {
+  transform: translateX(-5px);
+  box-shadow: 0 15px 40px rgba(41, 128, 185, 0.4);
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  color: white;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* RESPONSIVE */
+@media(max-width: 1200px) {
+  .analysis {
+    gap: 30px;
+  }
+  
+  .graph-box {
+    min-width: 280px;
+  }
+}
+
+@media(max-width: 900px) {
+  .analysis {
+    flex-direction: column;
+  }
+  
+  .graph-box {
+    width: 100%;
+  }
+  
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .header {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+}
+
+@media(max-width: 600px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+  
+  .container {
+    padding: 15px;
+  }
+  
+  .card {
+    padding: 25px;
+  }
+  
+  th, td {
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #6dd5fa 0%, #2980b9 100%);
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <h2>Analytics Dashboard</h2>
+  <div class="header-actions">
+    <a href="/history" class="header-btn history-btn">
+        View History
+    </a>
+    <a href="/download-pdf" class="header-btn">
+       Download Report 
+    </a>
+  </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+<div th:if="${success}" class="flash-message success">
+  <span th:text="${success}"></span>
+  <button onclick="this.parentElement.remove()" style="color: #155724;">&times;</button>
+</div>
+<div th:if="${error}" class="flash-message error">
+  <span th:text="${error}"></span>
+  <button onclick="this.parentElement.remove()" style="color: #721c24;">&times;</button>
+</div>
+
+<!-- SAVE TO HISTORY SECTION -->
+<div class="save-history-section">
+  <form method="post" action="/save-to-history" class="save-history-form">
+    <input type="text" 
+           name="analysisName" 
+           placeholder="Enter analysis name (optional)" 
+           maxlength="255"
+           autocomplete="off">
+    <button type="submit" class="save-history-btn">
+       Save to History
+    </button>
+  </form>
+</div>
+
+<!-- KPI SECTION -->
+<div class="kpis">
+  <div class="kpi">
+    <div class="kpi-icon">📁</div>
+    <span>Total Files</span>
+    <h3 th:text="${totalFiles}" data-original-value="${totalFiles}">16</h3>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">📝</div>
+    <span>Total Lines</span>
+    <h3 th:text="${totalLines}" data-original-value="${totalLines}">319</h3>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">⚡</div>
+    <span>Avg Complexity</span>
+    <h3 th:text="${averageComplexity > 100 ? '100%' : averageComplexity + '%'}" 
+        data-original-value="${averageComplexity}" 
+        data-capped="true">100%</h3>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-icon">🏆</div>
+    <span>OOPS Score</span>
+    <h3 th:text="${avgOopsScore > 100 ? '100%' : avgOopsScore + '%'}" 
+        data-original-value="${avgOopsScore}" 
+        data-capped="true">100%</h3>
+  </div>
+</div>
+
+<!-- CODE ANALYSIS -->
+<div class="card">
+<div class="analysis">
+
+  <!-- DONUT -->
+  <div class="graph-box">
+    <div class="section-title">Code Distribution</div>
+
+    <div class="donut"
+      th:style="|
+        --code:${(codeLines * 100) / totalLines}%;
+        --commentEnd:${((codeLines + commentLines) * 100) / totalLines}%;
+      |"
+      style="--code:82.76%; --commentEnd:85.25%;">
+      <div class="donut-center">Code Mix</div>
+    </div>
+
+    <div class="legend">
+      <div><span class="dot code"></span> Code : <b th:text="${codeLines}">264</b></div>
+      <div><span class="dot comment"></span> Comments : <b th:text="${commentLines}">7</b></div>
+      <div><span class="dot blank"></span> Blanks : <b th:text="${blankLines}">48</b></div>
+    </div>
+  </div>
+
+  <!-- PIE CHART - File Distribution -->
+  <div class="graph-box">
+    <div class="section-title">File-wise Distribution</div>
+
+    <div class="pie-container">
+      <svg class="pie-svg" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="pieGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#2980b9;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#6dd5fa;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#85c1e9;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#5dade2;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#aed6f1;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#21618c;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#5499c7;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#1f77b4;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#7fcdff;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#154360;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#3498db;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#5dade2;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#d6eaf8;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="pieGrad8" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#85c1e9;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#ebf5fb;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        
+        <g id="pieChart"></g>
+      </svg>
+      <div class="pie-center-label">Files</div>
+    </div>
+
+    <div class="pie-legend" id="pieLegend"></div>
+  </div>
+
+  <!-- BAR GRAPH -->
+  <div class="graph-box">
+    <div class="section-title">Key Metrics Overview</div>
+
+    <div class="bar-graph-container">
+      <svg class="line-svg" viewBox="0 0 500 300">
+        <defs>
+          <linearGradient id="barGradient1" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" style="stop-color:#2980b9;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#6dd5fa;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="barGradient2" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#85c1e9;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="barGradient3" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" style="stop-color:#5dade2;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#aed6f1;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="barGradient4" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" style="stop-color:#21618c;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#5499c7;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        
+        <!-- Axes -->
+        <line class="axis" x1="60" y1="20" x2="60" y2="240"/>
+        <line class="axis" x1="60" y1="240" x2="460" y2="240"/>
+
+        <!-- Grid lines -->
+        <line x1="60" y1="130" x2="460" y2="130" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="5,5"/>
+        <line x1="60" y1="75" x2="460" y2="75" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="5,5"/>
+        <line x1="60" y1="185" x2="460" y2="185" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="5,5"/>
+
+        <!-- Bars - Values will be capped at 100% for complexity and OOPS -->
+        <rect class="bar" x="80" 
+          th:attr="y=${240 - (totalFiles * 180 / 100)}, height=${totalFiles * 180 / 100}, data-label='Total Files', data-value=${totalFiles}"
+          y="211" width="50" height="29" 
+          fill="url(#barGradient1)" rx="5"
+          data-label="Total Files" data-value="16"/>
+        
+        <rect class="bar" x="180" 
+          th:attr="y=${240 - (totalLines * 180 / 500)}, height=${totalLines * 180 / 500}, data-label='Total Lines', data-value=${totalLines}"
+          y="125" width="50" height="115" 
+          fill="url(#barGradient2)" rx="5"
+          data-label="Total Lines" data-value="319"/>
+        
+        <rect class="bar" x="280" 
+          th:attr="y=${240 - ((averageComplexity > 100 ? 100 : averageComplexity) * 180 / 100)}, height=${(averageComplexity > 100 ? 100 : averageComplexity) * 180 / 100}, data-label='Avg Complexity', data-value=${averageComplexity > 100 ? '100%' : averageComplexity + '%'}"
+          y="60" width="50" height="180" 
+          fill="url(#barGradient3)" rx="5"
+          data-label="Avg Complexity" data-value="100%"/>
+        
+        <rect class="bar" x="380" 
+          th:attr="y=${240 - ((avgOopsScore > 100 ? 100 : avgOopsScore) * 180 / 100)}, height=${(avgOopsScore > 100 ? 100 : avgOopsScore) * 180 / 100}, data-label='OOPS Score', data-value=${avgOopsScore > 100 ? '100%' : avgOopsScore + '%'}"
+          y="60" width="50" height="180" 
+          fill="url(#barGradient4)" rx="5"
+          data-label="OOPS Score" data-value="100%"/>
+
+        <!-- X-axis labels -->
+        <text class="label" x="105" y="260" text-anchor="middle">Total</text>
+        <text class="label" x="105" y="273" text-anchor="middle">Files</text>
+        
+        <text class="label" x="205" y="260" text-anchor="middle">Total</text>
+        <text class="label" x="205" y="273" text-anchor="middle">Lines</text>
+        
+        <text class="label" x="305" y="260" text-anchor="middle">Avg</text>
+        <text class="label" x="305" y="273" text-anchor="middle">Complexity</text>
+        
+        <text class="label" x="405" y="260" text-anchor="middle">OOPS</text>
+        <text class="label" x="405" y="273" text-anchor="middle">Score</text>
+      </svg>
+      
+      <!-- Tooltip -->
+      <div class="bar-tooltip" id="barTooltip">
+        <div class="tooltip-label" id="tooltipLabel">Metric</div>
+        <div class="tooltip-value" id="tooltipValue">0</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- FILE-WISE METRICS TABLE -->
+<div class="card">
+  <h3>📋 File-wise Metrics</h3>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>File Name</th>
+          <th>Lines</th>
+          <th>Code</th>
+          <th>Comments</th>
+          <th>Blanks</th>
+          <th>Imports</th>
+          <th>Variables</th>
+          <th>Inheritance</th>
+          <th>Encapsulation</th>
+          <th>Override</th>
+          <th>Overloaded</th>
+          <th>Complexity %</th>
+          <th>Try</th>
+          <th>Catch</th>
+          <th>Finally</th>
+          <th>Vowels</th>
+          <th>Consonants</th>
+          <th>Special</th>
+          <th>Total Chars</th>
+          <th>OOPS %</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr th:each="r : ${results}">
+          <td th:text="${r.fileName}" style="font-weight: 600; color: #2980b9;">hibernate/.classpath</td>
+          <td th:text="${r.totalLines}">40</td>
+          <td th:text="${r.totalLines - r.commentLines - r.blankLines}">40</td>
+          <td th:text="${r.commentLines}">0</td>
+          <td th:text="${r.blankLines}">0</td>
+          <td th:text="${r.importCount}">0</td>
+          <td th:text="${r.variableCount}">0</td>
+          <td th:text="${r.inheritanceCount}">0</td>
+          <td th:text="${r.encapsulationCount}">0</td>
+          <td th:text="${r.overrideMethods}">0</td>
+          <td th:text="${r.overloadedMethods}">0</td>
+          <td th:text="${r.complexityPercentage > 100 ? '100' : r.complexityPercentage}">0</td>
+          <td th:text="${r.tryCount}">0</td>
+          <td th:text="${r.catchCount}">0</td>
+          <td th:text="${r.finallyCount}">0</td>
+          <td th:text="${r.vowels}">0</td>
+          <td th:text="${r.consonants}">0</td>
+          <td th:text="${r.specialChars}">0</td>
+          <td th:text="${r.totalCharacters}">0</td>
+          <td th:text="${r.oopsScore > 100 ? '100%' : r.oopsScore + '%'}">100%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<a href="/upload" class="back-link">
+  <span>⬅</span>
+  <span>Upload More Files</span>
+</a>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  
+  // Generate Pie Chart from table data
+  function generatePieChart() {
+    const tableRows = document.querySelectorAll('#tableBody tr');
+    const pieData = [];
+    let total = 0;
+    
+    // Collect data from table
+    tableRows.forEach((row, index) => {
+      const fileName = row.cells[0].textContent.trim();
+      const lines = parseInt(row.cells[1].textContent) || 0;
+      total += lines;
+      pieData.push({
+        name: fileName.split('/').pop() || fileName,
+        value: lines,
+        fullPath: fileName,
+        index: index
+      });
+    });
+    
+    // Sort by value and take top 8
+    pieData.sort((a, b) => b.value - a.value);
+    const topFiles = pieData.slice(0, 8);
+    const others = pieData.slice(8).reduce((sum, item) => sum + item.value, 0);
+    
+    if (others > 0) {
+      topFiles.push({ name: 'Others', value: others, fullPath: 'Other files' });
+    }
+    
+    // Generate pie slices
+    const pieChart = document.getElementById('pieChart');
+    const pieLegend = document.getElementById('pieLegend');
+    const colors = ['pieGrad1', 'pieGrad2', 'pieGrad3', 'pieGrad4', 'pieGrad5', 'pieGrad6', 'pieGrad7', 'pieGrad8'];
+    
+    let startAngle = 0;
+    const cx = 100;
+    const cy = 100;
+    const radius = 90;
+    
+    topFiles.forEach((item, index) => {
+      const percentage = (item.value / total) * 100;
+      const angle = (item.value / total) * 360;
+      const endAngle = startAngle + angle;
+      
+      // Calculate path for pie slice
+      const startRad = (startAngle - 90) * Math.PI / 180;
+      const endRad = (endAngle - 90) * Math.PI / 180;
+      
+      const x1 = cx + radius * Math.cos(startRad);
+      const y1 = cy + radius * Math.sin(startRad);
+      const x2 = cx + radius * Math.cos(endRad);
+      const y2 = cy + radius * Math.sin(endRad);
+      
+      const largeArc = angle > 180 ? 1 : 0;
+      
+      const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+      
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', pathData);
+      path.setAttribute('fill', `url(#${colors[index % colors.length]})`);
+      path.setAttribute('class', 'pie-slice');
+      path.setAttribute('data-name', item.name);
+      path.setAttribute('data-value', item.value);
+      path.setAttribute('data-percent', percentage.toFixed(1));
+      
+      pieChart.appendChild(path);
+      
+      // Create legend item
+      const legendItem = document.createElement('div');
+      const colorIndex = index % colors.length;
+      const gradColors = [
+        '#2980b9', '#3498db', '#5dade2', '#21618c',
+        '#1f77b4', '#154360', '#5dade2', '#85c1e9'
+      ];
+      
+      legendItem.innerHTML = `
+        <span class="pie-dot" style="background: ${gradColors[colorIndex]}"></span>
+        <span>${item.name}: <b>${item.value}</b> (${percentage.toFixed(1)}%)</span>
+      `;
+      pieLegend.appendChild(legendItem);
+      
+      startAngle = endAngle;
+    });
+    
+    // Add hover tooltips
+    document.querySelectorAll('.pie-slice').forEach(slice => {
+      slice.addEventListener('mouseenter', function() {
+        const name = this.getAttribute('data-name');
+        const value = this.getAttribute('data-value');
+        const percent = this.getAttribute('data-percent');
+        document.querySelector('.pie-center-label').innerHTML = `<div style="font-size: 12px;">${name}</div><div style="font-size: 16px; margin-top: 5px;">${value} lines</div><div style="font-size: 14px; color: #999;">${percent}%</div>`;
+      });
+      
+      slice.addEventListener('mouseleave', function() {
+        document.querySelector('.pie-center-label').textContent = 'Files';
+      });
+    });
+  }
+  
+  generatePieChart();
+
+  // Bar Graph Tooltip
+  const tooltip = document.getElementById('barTooltip');
+  const tooltipLabel = document.getElementById('tooltipLabel');
+  const tooltipValue = document.getElementById('tooltipValue');
+  const bars = document.querySelectorAll('.bar');
+  
+  bars.forEach(bar => {
+    bar.addEventListener('mouseenter', function(e) {
+      const label = this.getAttribute('data-label');
+      const value = this.getAttribute('data-value');
+      
+      tooltipLabel.textContent = label;
+      tooltipValue.textContent = value;
+      
+      // Position tooltip above the bar
+      const barRect = this.getBoundingClientRect();
+      const containerRect = this.closest('.bar-graph-container').getBoundingClientRect();
+      const svgRect = this.closest('svg').getBoundingClientRect();
+      
+      const barX = parseFloat(this.getAttribute('x'));
+      const barWidth = parseFloat(this.getAttribute('width'));
+      const barY = parseFloat(this.getAttribute('y'));
+      
+      // Calculate position relative to SVG viewBox
+      const svgWidth = 500;
+      const svgHeight = 300;
+      const actualWidth = svgRect.width;
+      const actualHeight = svgRect.height;
+      
+      const scaleX = actualWidth / svgWidth;
+      const scaleY = actualHeight / svgHeight;
+      
+      const centerX = (barX + barWidth / 2) * scaleX;
+      const topY = barY * scaleY;
+      
+      tooltip.style.left = centerX + 'px';
+      tooltip.style.top = (topY - 10) + 'px';
+      tooltip.style.transform = 'translate(-50%, -100%)';
+      tooltip.classList.add('active');
+    });
+    
+    bar.addEventListener('mouseleave', function() {
+      tooltip.classList.remove('active');
+    });
+  });
+
+  // KPI animation with counting effect - Cap values at 100 for complexity and OOPS
+  document.querySelectorAll(".kpi h3").forEach(el => {
+    const text = el.innerText;
+    const hasPercent = text.includes('%');
+    const isCapped = el.dataset.capped === 'true';
+    let target = parseFloat(text);
+    
+    // Cap at 100 for complexity and OOPS scores
+    if (isCapped && target > 100) {
+      target = 100;
+    }
+    
+    if (isNaN(target)) return;
+
+    let count = 0;
+    const step = target / 50;
+    const interval = setInterval(() => {
+      count += step;
+      if (count >= target) {
+        el.innerText = hasPercent ? target.toFixed(0) + '%' : Math.round(target);
+        clearInterval(interval);
+      } else {
+        el.innerText = hasPercent ? Math.floor(count) + '%' : Math.floor(count);
+      }
+    }, 25);
+  });
+
+  // Bar animation
+  setTimeout(() => {
+    document.querySelectorAll(".bar").forEach((bar, index) => {
+      const finalHeight = bar.getAttribute('height');
+      const finalY = bar.getAttribute('y');
+      
+      bar.setAttribute('height', '0');
+      bar.setAttribute('y', '240');
+      bar.style.transition = 'all 1s ease';
+      
+      setTimeout(() => {
+        bar.setAttribute('height', finalHeight);
+        bar.setAttribute('y', finalY);
+      }, index * 150);
+    });
+  }, 300);
+
+  // Donut rotation effect
+  const donut = document.querySelector('.donut');
+  if (donut) {
+    donut.addEventListener('mouseenter', function() {
+      this.style.animation = 'pulse 1s ease infinite';
+    });
+    
+    donut.addEventListener('mouseleave', function() {
+      this.style.animation = 'none';
+    });
+  }
+
+  // Table row animation
+  document.querySelectorAll('tbody tr').forEach((row, index) => {
+    row.style.opacity = '0';
+    row.style.transform = 'translateX(-20px)';
+    
+    setTimeout(() => {
+      row.style.transition = 'all 0.4s ease';
+      row.style.opacity = '1';
+      row.style.transform = 'translateX(0)';
+    }, index * 50);
+  });
+
+  // KPI hover effect
+  document.querySelectorAll('.kpi').forEach(kpi => {
+    kpi.addEventListener('mouseenter', function() {
+      this.style.animation = 'pulse 0.6s ease';
+    });
+    
+    kpi.addEventListener('mouseleave', function() {
+      this.style.animation = 'none';
+    });
+  });
+});
+</script>
+
+</body>
+</html>

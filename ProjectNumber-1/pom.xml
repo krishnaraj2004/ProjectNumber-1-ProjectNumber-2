@@ -1,0 +1,101 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<modelVersion>4.0.0</modelVersion>
+<!--  Project Info  -->
+<groupId>com.example.projectnumberone</groupId>
+<artifactId>ProjectNumber-1</artifactId>
+<version>1.0.0</version>
+<packaging>jar</packaging>
+<name>Projectnumber-1</name>
+<!--  Spring Boot Parent  -->
+<parent>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-parent</artifactId>
+<version>3.3.4</version>
+<relativePath/>
+</parent>
+<properties>
+<java.version>17</java.version>
+</properties>
+<dependencies>
+<!--  🌐 Web  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+<!--  🎨 Thymeleaf  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-thymeleaf</artifactId>
+</dependency>
+<!--  ✅ Validation  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+<!--  🗄️ JPA  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<!--  🐘 PostgreSQL  -->
+<dependency>
+<groupId>org.postgresql</groupId>
+<artifactId>postgresql</artifactId>
+<scope>runtime</scope>
+</dependency>
+<!--  📧 Mail  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-mail</artifactId>
+</dependency>
+<!--  🧪 Spring Boot Test  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-test</artifactId>
+<scope>test</scope>
+</dependency>
+<!--  🤖 Selenium (TEST ONLY)  -->
+<dependency>
+<groupId>org.seleniumhq.selenium</groupId>
+<artifactId>selenium-java</artifactId>
+<version>4.15.0</version>
+<scope>test</scope>
+</dependency>
+<!--  🚗 WebDriver Manager (TEST ONLY)  -->
+<dependency>
+<groupId>io.github.bonigarcia</groupId>
+<artifactId>webdrivermanager</artifactId>
+<version>5.6.2</version>
+<scope>test</scope>
+</dependency>
+<!--  📄 PDF  -->
+<dependency>
+<groupId>com.itextpdf</groupId>
+<artifactId>itextpdf</artifactId>
+<version>5.5.13.3</version>
+</dependency>
+<!--  📦 Jackson for JSON processing  -->
+<dependency>
+<groupId>com.fasterxml.jackson.core</groupId>
+<artifactId>jackson-databind</artifactId>
+</dependency>
+<!--  🔐 Security (OPTIONAL)  -->
+<!--  REMOVE this if you didn't configure Security  -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+</dependencies>
+<build>
+<plugins>
+<!--  🚀 Spring Boot Plugin  -->
+<plugin>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-maven-plugin</artifactId>
+<configuration>
+<mainClass>com.example.demo.DemoApplication</mainClass>
+</configuration>
+</plugin>
+</plugins>
+</build>
+</project>

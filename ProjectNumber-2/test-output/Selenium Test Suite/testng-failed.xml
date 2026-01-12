@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Failed suite [Selenium Test Suite]">
+  <test thread-count="5" name="All Tests(failed)">
+    <classes>
+      <class name="com.selenium.tests.TestSuite">
+        <methods>
+          <include name="tearDownSuite"/>
+          <include name="setUp"/>
+          <include name="test02_GoogleSearchFunctionality"/>
+          <include name="test05_AmazonHomePage"/>
+          <include name="tearDown"/>
+        </methods>
+      </class> <!-- com.selenium.tests.TestSuite -->
+    </classes>
+  </test> <!-- All Tests(failed) -->
+</suite> <!-- Failed suite [Selenium Test Suite] -->

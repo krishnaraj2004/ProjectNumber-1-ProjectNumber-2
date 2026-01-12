@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login & Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,800" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+   background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 14px 28px rgba(0,0,0,0.25),
+              0 10px 10px rgba(0,0,0,0.22);
+  position: relative;
+  overflow: hidden;
+  width: 768px;
+  max-width: 100%;
+  min-height: 480px;
+}
+
+.form-container {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: all 0.6s ease-in-out;
+}
+
+.sign-in-container {
+  left: 0;
+  width: 50%;
+  z-index: 2;
+}
+
+.sign-up-container {
+  left: 0;
+  width: 50%;
+  opacity: 0;
+  z-index: 1;
+}
+
+.container.right-panel-active .sign-in-container {
+  transform: translateX(100%);
+}
+
+.container.right-panel-active .sign-up-container {
+  transform: translateX(100%);
+  opacity: 1;
+  z-index: 5;
+}
+
+form {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 50px;
+  height: 100%;
+  text-align: center;
+}
+
+h1 {
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+input {
+  background: #eee;
+  border: none;
+  padding: 12px 15px;
+  margin: 8px 0;
+  width: 100%;
+}
+
+button {
+  border-radius: 20px;
+  border: 1px solid #08080b;
+  background:  #214655 ;
+  color: #fef6f6;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 12px 45px;
+  margin-top: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+button.ghost {
+  background-color: transparent;
+  border-color: #ffffff;
+}
+
+.overlay-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.6s ease-in-out;
+  z-index: 100;
+}
+
+.container.right-panel-active .overlay-container {
+  transform: translateX(-100%);
+}
+
+.overlay {
+  /* background: linear-gradient(to right, #ff4b2b, #414eff); */
+  background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);;
+  color: #ffffff;
+  position: relative;
+  left: -100%;
+  height: 100%;
+  width: 200%;
+  transform: translateX(0);
+  transition: transform 0.6s ease-in-out;
+}
+
+.container.right-panel-active .overlay {
+  transform: translateX(50%);
+}
+
+.overlay-panel {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 40px;
+  text-align: center;
+  top: 0;
+  height: 100%;
+  width: 50%;
+}
+
+.overlay-left {
+  transform: translateX(-20%);
+}
+
+.container.right-panel-active .overlay-left {
+  transform: translateX(0);
+}
+
+.overlay-right {
+  right: 0;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="container">
+
+  <!-- SIGN UP -->
+  <div class="form-container sign-up-container">
+    <form id="signupForm">
+      <h1>Create Account</h1>
+
+     <input type="text" id="suUsername" placeholder="Username" required>
+<input type="email" id="suEmail" placeholder="Email" required>
+<input type="password" id="suPassword" placeholder="Password" required>
+
+<input type="text" id="suOtp" placeholder="Enter OTP" style="display:none">
+
+<button type="submit" id="signupBtn">Send OTP</button>
+     
+    </form>
+  </div>
+
+  <!-- SIGN IN -->
+  <div class="form-container sign-in-container">
+    <form id="loginForm">
+      <h1>Sign in</h1>
+       
+      <input type="email" id="liEmail" placeholder="Email" required>
+      <input type="password" id="liPassword" placeholder="Password" required>
+
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <!-- OVERLAY -->
+  <div class="overlay-container">
+    <div class="overlay">
+      <div class="overlay-panel overlay-left">
+        <h1>Welcome Back!</h1>
+        <p>Login with your details</p>
+        <button class="ghost" id="signInBtn">Sign In</button>
+      </div>
+      <div class="overlay-panel overlay-right">
+        <h1>Hello, Friend!</h1>
+        <p>Create your account</p>
+        <button class="ghost" id="signUpBtn">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== SLIDER ===== */
+const container = document.getElementById("container");
+document.getElementById("signUpBtn").onclick = () =>
+  container.classList.add("right-panel-active");
+
+document.getElementById("signInBtn").onclick = () =>
+  container.classList.remove("right-panel-active");
+
+/*===== REGISTER ===== 
+document.getElementById("signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const fd = new FormData();
+  fd.append("username", suUsername.value);
+  fd.append("email", suEmail.value);
+  fd.append("password", suPassword.value);
+
+  const res = await fetch("/auth/register", {
+    method: "POST",
+    body: fd
+  });
+
+  const text = await res.text();
+  if (text === "SUCCESS") {
+    alert("Registration successful");
+    container.classList.remove("right-panel-active");
+  } else {
+    alert(text);
+  }
+});*/
+
+let otpSent = false;
+
+document.getElementById("signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const username = document.getElementById("suUsername").value;
+  const email = document.getElementById("suEmail").value;
+  const password = document.getElementById("suPassword").value;
+  const otp = document.getElementById("suOtp").value;
+  const signupBtn = document.getElementById("signupBtn");
+  const suOtp = document.getElementById("suOtp");
+
+  const fd = new FormData();
+
+  // STEP 1: SEND OTP
+  if (!otpSent) {
+    // Validate inputs before sending OTP
+    if (!username || !email || !password) {
+      alert("Please fill all fields (Username, Email, Password)");
+      return;
+    }
+
+    fd.append("email", email);
+
+    const res = await fetch("/register/send-otp", {
+      method: "POST",
+      body: fd
+    });
+
+    const text = await res.text();
+
+    if (text === "OTP_SENT") {
+      alert("OTP sent to email. Please check your email and enter the OTP.");
+      suOtp.style.display = "block";
+      signupBtn.innerText = "Verify OTP & Register";
+      otpSent = true;
+    } else {
+      alert(text);
+    }
+    return;
+  }
+
+  // STEP 2: VERIFY OTP & REGISTER
+  if (!otp || otp.length !== 6) {
+    alert("Please enter a valid 6-digit OTP");
+    return;
+  }
+
+  fd.append("username", username);
+  fd.append("email", email);
+  fd.append("password", password);
+  fd.append("otp", otp);
+
+  const res = await fetch("/register/verify-otp", {
+    method: "POST",
+    body: fd
+  });
+
+  const text = await res.text();
+
+  if (text === "SUCCESS") {
+    alert("🎉 Registration Successful! You can now login.");
+    container.classList.remove("right-panel-active");
+    otpSent = false;
+    signupBtn.innerText = "Send OTP";
+    suOtp.style.display = "none";
+    suOtp.value = "";
+    document.getElementById("signupForm").reset();
+  } else {
+    alert(text);
+  }
+});
+
+
+
+/* ===== LOGIN ===== */
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const email = document.getElementById("liEmail").value;
+  const password = document.getElementById("liPassword").value;
+
+  // Validate inputs
+  if (!email || !password) {
+    alert("Please enter both email and password");
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append("email", email);
+  fd.append("password", password);
+
+  const res = await fetch("/login", {
+    method: "POST",
+    body: fd
+  });
+
+  const text = await res.text();
+  if (text === "SUCCESS") {
+    window.location.href = "/upload";
+  } else {
+    alert(text);
+  }
+});
+
+
+
+   
+
+
+</script>
+
+
+</body>
+</html>
